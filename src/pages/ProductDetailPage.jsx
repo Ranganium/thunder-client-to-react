@@ -1,23 +1,49 @@
 import { useParams, useNavigate, Link } from "react-router";
+import { useEffect, useState } from "react";
+
+const URL = import.meta.env.VITE_SUPABASE_URL;
+const APIKEY = import.meta.env.VITE_SUPABASE_APIKEY;
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = {
-    id,
-    title: "Starter Product",
-    price: 0,
-    image: "",
-  };
 
+  const [product, setProduct] = useState(null);
+
+  // Bruger GET metoden til at få vist det aktuelle produkt
+  useEffect(() => {
+    async function fetchProduct() {
+      const response = await fetch(`${URL}?id=eq.${id}`, {
+        headers: {
+          apikey: APIKEY,
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await response.json();
+      setProduct(data[0]);
+    }
+
+    fetchProduct();
+  }, [id]);
+
+  // Gør det muligt at slette med DELETE metoden
   async function handleDelete() {
     const confirmed = window.confirm("Delete this product?");
-    if (confirmed) {
-      // TODO (Trin 5): Implementer DELETE med fetch til `${URL}?id=eq.${id}`.
-      navigate("/");
-    }
+    if (!confirmed) return;
+
+    await fetch(`${URL}?id=eq.${id}`, {
+      method: "DELETE",
+      headers: {
+        apikey: APIKEY,
+        "Content-Type": "application/json",
+      },
+    });
+
+    navigate("/");
   }
 
+  if (!product) return <p>Loading...</p>;
   return (
     <main className="app">
       <h1 className="page-title">Product Details</h1>
